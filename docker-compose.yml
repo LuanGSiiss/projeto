@@ -1,0 +1,43 @@
+version: '3.8'
+
+services:
+  # Container da Aplicação Node.js
+  app:
+    build: .
+    container_name: estoque_app
+    ports:
+      - "3000:3000"
+    environment:
+      - DB_HOST=db
+      - DB_USER=estoque_user
+      - DB_PASSWORD=estoque_pass
+      - DB_NAME=estoque_db
+    depends_on:
+      - db
+    networks:
+      - estoque_network
+
+  # Container do Banco de Dados PostgreSQL
+  db:
+    image: postgres:15-alpine
+    container_name: estoque_db_server
+    restart: always
+    environment:
+      POSTGRES_DB: estoque_db
+      POSTGRES_USER: estoque_user
+      POSTGRES_PASSWORD: estoque_pass
+    ports:
+      - "5432:5432"
+    volumes:
+      - dados_estoque_pg:/var/lib/postgresql/data
+    networks:
+      - estoque_network
+
+# Volume para persistência de dados fora do container do banco
+volumes:
+  dados_estoque_pg:
+
+# Rede isolada para comunicação rápida via DNS interno (host "db")
+networks:
+  estoque_network:
+    driver: bridge

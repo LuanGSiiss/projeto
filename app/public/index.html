@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Controle de Estoque da Loja</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 30px; background-color: #f4f4f9; color: #333; }
+        .container { max-width: 800px; margin: auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        h1, h2 { color: #2c3e50; }
+        form { margin-bottom: 30px; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+        input[type="text"], input[type="number"] { width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box; }
+        button { background-color: #27ae60; color: white; padding: 10px 15px; border: none; border-radius: 4px; cursor: pointer; font-size: 16px; }
+        button:hover { background-color: #219150; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+        th { background-color: #34495e; color: white; }
+        tr:nth-child(even) { background-color: #f2f2f2; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>📦 Gestão de Estoque - Loja</h1>
+    <hr>
+    
+    <h2>Cadastrar Novo Produto</h2>
+    <form id="formProduto">
+        <div class="form-group">
+            <label for="nome">Nome do Produto:</label>
+            <input type="text" id="nome" required placeholder="Ex: Camiseta Nike">
+        </div>
+        <div class="form-group">
+            <label for="quantidade">Quantidade:</label>
+            <input type="number" id="quantidade" min="1" required placeholder="Ex: 50">
+        </div>
+        <div class="form-group">
+            <label for="preco">Preço Unitário (R$):</label>
+            <input type="number" id="preco" step="0.01" min="0" required placeholder="Ex: 89.90">
+        </div>
+        <button type="submit">Adicionar ao Estoque</button>
+    </form>
+
+    <h2>Produtos em Estoque</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Nome</th>
+                <th>Quantidade</th>
+                <th>Preço</th>
+            </tr>
+        </thead>
+        <tbody id="tabelaProdutos">
+            </tbody>
+    </table>
+</div>
+
+<script>
+    const form = document.getElementById('formProduto');
+    const tabela = document.getElementById('tabelaProdutos');
+
+    // Função para carregar produtos do banco de dados (Consulta)
+    async function carregarProdutos() {
+        tabela.innerHTML = '';
+        try {
+            const response = await fetch('/api/produtos');
+            const produtos = await response.json();
+            
+            produtos.forEach(prod => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${prod.id}</td>
+                    <td>${prod.nome}</td>
+                    <td>${prod.quantidade}</td>
+                    <td>R$ ${parseFloat(prod.preco).toFixed(2)}</td>
+                `;
+                tabela.appendChild(tr);
+            });
+        } catch (error) {
+            console.error('Erro ao carregar produtos:', error);
+        }
+    }
+
+    // Evento de envio do formulário (Cadastro)
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        const nome = document.getElementById('nome').value;
+        const quantidade = document.getElementById('quantidade').value;
+        const preco = document.getElementById('preco').value;
+
+        try {
+            const response = await fetch('/api/produtos', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ nome, quantidade, preco })
+            });
+
+            if (response.ok) {
+                form.reset();
+                carregarProdutos(); // Atualiza a tabela imediatamente
+            } else {
+                alert('Erro ao cadastrar produto no servidor.');
+            }
+        } catch (error) {
+            console.error('Erro na requisição:', error);
+        }
+    });
+
+    // Carrega a tabela assim que a página abre
+    carregarProdutos();
+</script>
+</body>
+</html>

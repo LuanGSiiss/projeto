@@ -1,0 +1,13 @@
+{
+  "name": "gestao-estoque-loja-postgres",
+  "version": "1.0.0",
+  "description": "Sistema Simples de Gestão de Estoque com PostgreSQL",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "pg": "^8.11.5"
+  }
+}
